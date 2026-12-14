@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { initAutoStart } from "./autostart";
@@ -70,6 +70,11 @@ app.whenReady().then(() => {
   console.log(`[app] ready in ${Date.now() - T0}ms`);
 
   initAutoStart();
+
+  // 控制中心自绘标题栏：最小化（关闭由渲染层 window.close() 触发，主进程会拦截成隐藏）
+  ipcMain.on("window:minimize", (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize();
+  });
 
   // P1-11：先挂上交互区域监听再建窗口，避免渲染层第一次推送丢失
   registerInteractiveRegionIpc();
